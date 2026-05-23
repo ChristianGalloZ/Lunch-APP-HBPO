@@ -1,0 +1,65 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Pedidos de hoy - Restaurante</h1>
+
+<p>
+    <a class="button" href="{% url 'export_today_orders_csv' %}">
+        Descargar CSV
+    </a>
+</p>
+
+{% if orders %}
+<table>
+    <thead>
+        <tr>
+            <th>Empleado</th>
+            <th>Horario</th>
+            <th>Proteína</th>
+            <th>Sopa</th>
+            <th>Arroz</th>
+            <th>Bebida</th>
+            <th>Observaciones</th>
+            <th>Entregado</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.employee.full_name }}</td>
+            <td>{{ order.get_schedule_display }}</td>
+            <td>{{ order.get_protein_display }}</td>
+            <td>{{ order.get_soup_display }}</td>
+            <td>{{ order.get_rice_display }}</td>
+            <td>{{ order.get_drink_display }}</td>
+            <td>{{ order.observations|default:"-" }}</td>
+
+            <td>
+                {% if order.delivered %}
+                    Sí
+                {% else %}
+                    No
+                {% endif %}
+            </td>
+
+            <td>
+                {% if not order.delivered %}
+                    <form method="post" action="{% url 'mark_delivered' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Marcar entregado</button>
+                    </form>
+                {% else %}
+                    <span>Entregado</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No hay pedidos registrados para hoy.</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+
+{% if editing_employee %}
+    <h1>Editar empleado</h1>
+{% else %}
+    <h1>Crear empleado</h1>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">
+        {% if editing_employee %}Actualizar empleado{% else %}Guardar empleado{% endif %}
+    </button>
+
+    <a class="button secondary-button" href="{% url 'admin_employees' %}">
+        Cancelar
+    </a>
+</form>
+
+{% if not editing_employee %}
+<p>
+    Al guardar, se creará automáticamente un usuario con:
+</p>
+
+<ul>
+    <li><strong>Usuario:</strong> documento del empleado</li>
+    <li><strong>Contraseña:</strong> documento del empleado</li>
+</ul>
+{% endif %}
+
+{% endblock %}

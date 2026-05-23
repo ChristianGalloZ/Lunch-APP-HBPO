@@ -1,0 +1,55 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Admin - Empleados</h1>
+
+<p>
+    <a class="button" href="{% url 'admin_employee_create' %}">Crear empleado</a>
+    <a class="button" href="{% url 'admin_employees_upload_csv' %}">Subir listado de empleados en formato CSV</a>
+</p>
+
+{% if employees %}
+<table>
+    <thead>
+        <tr>
+            <th>Documento</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Activo</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in employees %}
+        <tr>
+            <td>{{ item.document_id }}</td>
+            <td>{{ item.full_name }}</td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.get_role_display }}</td>
+            <td>{% if item.active %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <a class="button" href="{% url 'admin_employee_edit' item.id %}">
+                    Editar
+                </a>
+
+                <form 
+                    method="post" 
+                    action="{% url 'admin_employee_delete' item.id %}" 
+                    style="display:inline;" 
+                    onsubmit="return confirm('¿Seguro que deseas eliminar este empleado? Esta acción también eliminará sus pedidos.');"
+                >
+                    {% csrf_token %}
+                    <button type="submit" class="danger-button">
+                        Eliminar
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No hay empleados registrados.</p>
+{% endif %}
+{% endblock %}

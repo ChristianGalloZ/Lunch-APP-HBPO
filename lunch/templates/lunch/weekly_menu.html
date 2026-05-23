@@ -1,0 +1,94 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Menú semanal</h1>
+
+{% if menu %}
+    <h3>{{ menu.week_name }}</h3>
+
+    <p></p>
+
+    <img 
+        class="menu-img clickable-menu" 
+        src="{{ menu.image.url }}" 
+        alt="Menú semanal"
+        onclick="openMenuModal()"
+    >
+
+    <div id="menuModal" class="menu-modal" onclick="closeMenuModal()">
+        <span class="menu-modal-close">&times;</span>
+        <img class="menu-modal-content" src="{{ menu.image.url }}" alt="Menú semanal ampliado">
+    </div>
+
+{% else %}
+    <p>No hay menú activo cargado.</p>
+{% endif %}
+
+<style>
+    .clickable-menu {
+        cursor: zoom-in;
+        transition: transform 0.2s ease;
+    }
+
+    .clickable-menu:hover {
+        transform: scale(1.02);
+    }
+
+    .menu-modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        padding: 20px;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.85);
+        box-sizing: border-box;
+    }
+
+    .menu-modal-content {
+        display: block;
+        margin: auto;
+        max-width: 95%;
+        max-height: 90vh;
+        border-radius: 12px;
+    }
+
+    .menu-modal-close {
+        position: fixed;
+        top: 16px;
+        right: 24px;
+        color: white;
+        font-size: 36px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10000;
+    }
+
+    @media (max-width: 600px) {
+        .menu-modal-content {
+            max-width: 100%;
+            max-height: 85vh;
+        }
+
+        .menu-modal-close {
+            font-size: 32px;
+            top: 10px;
+            right: 18px;
+        }
+    }
+</style>
+
+<script>
+    function openMenuModal() {
+        document.getElementById("menuModal").style.display = "block";
+    }
+
+    function closeMenuModal() {
+        document.getElementById("menuModal").style.display = "none";
+    }
+</script>
+
+{% endblock %}

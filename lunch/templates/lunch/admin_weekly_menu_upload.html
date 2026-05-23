@@ -1,0 +1,17 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Cargar menú semanal</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Guardar menú</button>
+    <a class="button" href="{% url 'weekly_menu' %}">Cancelar</a>
+</form>
+
+<p>
+    Recomendación: sube una imagen vertical o adaptada a celular para que se vea mejor.
+</p>
+{% endblock %}

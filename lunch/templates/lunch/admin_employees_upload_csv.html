@@ -1,0 +1,23 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Subir empleados desde CSV</h1>
+
+<p>El archivo debe tener estas columnas:</p>
+
+<pre>document_id,full_name,email,role,active</pre>
+
+<p>Ejemplo:</p>
+
+<pre>1088340475,Christian Gallo,christian@empresa.com,admin,true
+987654321,Laura Jimenez,laura@empresa.com,employee,true
+900001,Restaurante,restaurante@empresa.com,restaurant,true</pre>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Subir CSV</button>
+    <a class="button" href="{% url 'admin_employees' %}">Cancelar</a>
+</form>
+{% endblock %}

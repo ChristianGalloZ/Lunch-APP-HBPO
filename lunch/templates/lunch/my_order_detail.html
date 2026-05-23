@@ -1,0 +1,32 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Detalle del pedido</h1>
+
+<div class="detail-card">
+    <p><strong>Fecha:</strong> {{ order.order_date|date:"d/m/Y" }}</p>
+    <p><strong>Horario:</strong> {{ order.get_schedule_display }}</p>
+    <p><strong>Proteína:</strong> {{ order.get_protein_display }}</p>
+    <p><strong>Sopa:</strong> {{ order.get_soup_display }}</p>
+    <p><strong>Arroz:</strong> {{ order.get_rice_display }}</p>
+    <p><strong>Bebida:</strong> {{ order.get_drink_display }}</p>
+    <p><strong>Observaciones:</strong> {{ order.observations|default:"-" }}</p>
+    <p><strong>Entregado:</strong> {% if order.delivered %}Sí{% else %}No{% endif %}</p>
+</div>
+
+<div class="detail-actions">
+    <a class="button secondary-button" href="{% url 'my_orders' %}">
+        Volver a mis pedidos
+    </a>
+
+    {% if order.can_delete %}
+        <form method="post" action="{% url 'delete_my_order' order.id %}" onsubmit="return confirm('¿Seguro que deseas eliminar este pedido?');">
+            {% csrf_token %}
+            <button type="submit" class="danger-button">
+                Eliminar pedido
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Mis pedidos</h1>
+
+{% if orders %}
+<div class="orders-card-list">
+    {% for order in orders %}
+        <a class="order-card" href="{% url 'my_order_detail' order.id %}">
+            <div class="order-card-header">
+                <strong>{{ order.order_date|date:"d/m/Y" }}</strong>
+                <span>{{ order.get_schedule_display }}</span>
+            </div>
+
+            <div class="order-card-body">
+                <p><strong>Proteína:</strong> {{ order.get_protein_display }}</p>
+                <p><strong>Sopa:</strong> {{ order.get_soup_display }}</p>
+                <p><strong>Arroz:</strong> {{ order.get_rice_display }}</p>
+                <p><strong>Bebida:</strong> {{ order.get_drink_display }}</p>
+
+                {% if order.observations %}
+                    <p><strong>Observaciones:</strong> {{ order.observations }}</p>
+                {% endif %}
+            </div>
+
+            <div class="order-card-footer">
+                {% if order.delivered %}
+                    <span class="status delivered">Entregado</span>
+                {% else %}
+                    <span class="status pending">Pendiente</span>
+                {% endif %}
+            </div>
+        </a>
+    {% endfor %}
+</div>
+{% else %}
+<p>Aún no tienes pedidos registrados.</p>
+{% endif %}
+
+{% endblock %}

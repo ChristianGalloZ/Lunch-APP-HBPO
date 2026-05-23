@@ -1,0 +1,109 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<h1>Admin - Todos los pedidos</h1>
+
+<div class="admin-actions">
+    <a class="button" href="{% url 'restaurant_orders_today' %}">
+        Ver pedidos de hoy como restaurante
+    </a>
+</div>
+
+<form method="get" class="filters-form">
+    <div>
+        <label for="employee">Empleado</label>
+        <select name="employee" id="employee">
+            <option value="">Todos</option>
+            {% for emp in employees %}
+                <option value="{{ emp.id }}" {% if selected_employee == emp.id|stringformat:"s" %}selected{% endif %}>
+                    {{ emp.full_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="date_from">Fecha desde</label>
+        <input 
+            type="date" 
+            name="date_from" 
+            id="date_from" 
+            value="{{ selected_date_from|default:'' }}"
+        >
+    </div>
+
+    <div>
+        <label for="date_to">Fecha hasta</label>
+        <input 
+            type="date" 
+            name="date_to" 
+            id="date_to" 
+            value="{{ selected_date_to|default:'' }}"
+        >
+    </div>
+
+    <div>
+        <label for="delivered">Entregado</label>
+        <select name="delivered" id="delivered">
+            <option value="">Todos</option>
+            <option value="yes" {% if selected_delivered == "yes" %}selected{% endif %}>Sí</option>
+            <option value="no" {% if selected_delivered == "no" %}selected{% endif %}>No</option>
+        </select>
+    </div>
+
+    <div class="filter-actions full-width">
+        <button type="submit">Filtrar</button>
+
+        <a class="button secondary-button" href="{% url 'admin_orders' %}">
+            Limpiar
+        </a>
+
+        <a 
+            class="button" 
+            href="{% url 'admin_orders_export_csv' %}?employee={{ selected_employee|default:'' }}&date_from={{ selected_date_from|default:'' }}&date_to={{ selected_date_to|default:'' }}&delivered={{ selected_delivered|default:'' }}"
+        >
+            Descargar CSV
+        </a>
+    </div>
+</form>
+
+{% if orders %}
+<div class="table-wrapper">
+    <table class="orders-table">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Empleado</th>
+                <th>Email</th>
+                <th>Horario</th>
+                <th>Proteína</th>
+                <th>Sopa</th>
+                <th>Arroz</th>
+                <th>Bebida</th>
+                <th>Observaciones</th>
+                <th>Entregado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.order_date|date:"d/m/Y" }}</td>
+                <td>{{ order.employee.full_name }}</td>
+                <td>{{ order.employee.email }}</td>
+                <td>{{ order.get_schedule_display }}</td>
+                <td>{{ order.get_protein_display }}</td>
+                <td>{{ order.get_soup_display }}</td>
+                <td>{{ order.get_rice_display }}</td>
+                <td>{{ order.get_drink_display }}</td>
+                <td>{{ order.observations|default:"-" }}</td>
+                <td>{% if order.delivered %}Sí{% else %}No{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>No hay pedidos registrados con los filtros seleccionados.</p>
+{% endif %}
+
+{% endblock %}

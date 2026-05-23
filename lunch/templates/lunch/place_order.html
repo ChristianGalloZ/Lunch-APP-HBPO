@@ -1,0 +1,104 @@
+{% extends "lunch/base.html" %}
+
+{% block content %}
+<div class="form-header">
+    <h1>Pedir almuerzo</h1>
+    <p>Selecciona las opciones de tu almuerzo para la fecha indicada.</p>
+</div>
+
+{% if menu %}
+    <div class="menu-preview-box">
+        <div>
+            <h3>Menú de la semana</h3>
+            <p>Haz clic para ampliar el menú.</p>
+        </div>
+
+        <img
+            class="menu-preview-img"
+            src="{{ menu.image.url }}"
+            alt="Menú semanal"
+            onclick="openMenuModal()"
+        >
+    </div>
+
+    <div id="menuModal" class="menu-modal" onclick="closeMenuModal()">
+        <span class="menu-modal-close">&times;</span>
+        <img class="menu-modal-content" src="{{ menu.image.url }}" alt="Menú semanal ampliado">
+    </div>
+{% endif %}
+
+<div class="order-form-card">
+    <div class="employee-summary">
+        <div>
+            <span class="summary-label">Empleado</span>
+            <strong>{{ employee.full_name }}</strong>
+        </div>
+
+        <div>
+            <span class="summary-label">Documento</span>
+            <strong>{{ employee.document_id }}</strong>
+        </div>
+    </div>
+
+    <form method="post" class="order-form">
+        {% csrf_token %}
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.order_date.id_for_label }}">Fecha</label>
+                {{ form.order_date }}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.schedule.id_for_label }}">Horario</label>
+                {{ form.schedule }}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.protein.id_for_label }}">Proteína</label>
+                {{ form.protein }}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.soup.id_for_label }}">Sopa</label>
+                {{ form.soup }}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.rice.id_for_label }}">Arroz</label>
+                {{ form.rice }}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.drink.id_for_label }}">Bebida</label>
+                {{ form.drink }}
+            </div>
+
+            <div class="form-field full-width">
+                <label for="{{ form.observations.id_for_label }}">Observaciones</label>
+                {{ form.observations }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="button secondary-button" href="{% url 'my_orders' %}">
+                Cancelar
+            </a>
+
+            <button type="submit">
+                Guardar pedido
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function openMenuModal() {
+        document.getElementById("menuModal").style.display = "block";
+    }
+
+    function closeMenuModal() {
+        document.getElementById("menuModal").style.display = "none";
+    }
+</script>
+{% endblock %}
