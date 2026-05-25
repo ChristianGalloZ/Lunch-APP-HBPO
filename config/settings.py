@@ -133,7 +133,7 @@ AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL")
 
 AWS_S3_FILE_OVERWRITE = False
 AWS_DEFAULT_ACL = None
-AWS_QUERYSTRING_AUTH = False
+AWS_QUERYSTRING_AUTH = True
 AWS_S3_ADDRESSING_STYLE = "path"
 
 if AWS_STORAGE_BUCKET_NAME:
@@ -162,8 +162,8 @@ else:
         },
     }
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+    MEDIA_URL = "/media/"
+    MEDIA_ROOT = BASE_DIR / "media"
 
 # After login where to go
 LOGIN_URL = "/accounts/login/"
