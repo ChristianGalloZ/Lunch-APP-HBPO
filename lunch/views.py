@@ -598,7 +598,20 @@ def admin_employees_upload_csv(request):
             except UnicodeDecodeError:
                 decoded_file = file_data.decode("latin-1")
 
-            reader = csv.DictReader(io.StringIO(decoded_file))
+            sample = decoded_file[:2048]
+
+            try:
+                dialect = csv.Sniffer().sniff(sample, delimiters=",;")
+                delimiter = dialect.delimiter
+            except csv.Error:
+                delimiter = ","
+
+            reader = csv.DictReader(io.StringIO(decoded_file), delimiter=delimiter)
+
+            if reader.fieldnames:
+                reader.fieldnames = [
+                    field.strip().replace("\ufeff", "") for field in reader.fieldnames
+                ]
 
             created_count = 0
             updated_count = 0
