@@ -161,6 +161,11 @@
         box-sizing: border-box;
     }
 
+    select,
+    select option {
+        font-family: "Poppins", Arial, sans-serif;
+    }
+
     input:focus,
     select:focus,
     textarea:focus {
@@ -531,6 +536,10 @@
         box-sizing: border-box;
     }
 
+    .form-field select option {
+        font-family: "Poppins", Arial, sans-serif;
+    }
+
     .form-field textarea {
         min-height: 96px;
         resize: vertical;
@@ -541,6 +550,70 @@
         justify-content: flex-end;
         gap: 12px;
         margin-top: 24px;
+    }
+
+    .toast-container {
+        position: fixed;
+        top: 110px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        display: grid;
+        gap: 10px;
+        width: min(420px, calc(100% - 32px));
+    }
+
+    .toast-message {
+        width: 100%;
+        padding: 16px 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        animation: fadeOut 4s ease forwards;
+    }
+
+    .toast-message.success {
+        background: #e6f7ed;
+        color: #1f7a3f;
+        border: 1px solid #b7ebc6;
+    }
+
+    .toast-message.error {
+        background: #fdecec;
+        color: #b42318;
+        border: 1px solid #f5b5b5;
+    }
+
+    @keyframes fadeOut {
+        0% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        75% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        100% {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .toast-container {
+        top: 90px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: calc(100% - 24px);
+        }
+
+        .toast-message {
+            max-width: none;
+            width: auto;
+        }
     }
 
     /* =========================
@@ -719,11 +792,13 @@
 
 <main>
     {% if messages %}
-        {% for message in messages %}
-            <div class="message {{ message.tags }}">
-                {{ message }}
-            </div>
-        {% endfor %}
+        <div class="toast-container">
+            {% for message in messages %}
+                <div class="toast-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
     {% endif %}
 
     {% block content %}

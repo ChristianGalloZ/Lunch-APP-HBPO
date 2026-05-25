@@ -1,6 +1,6 @@
 import csv
 import io
-from datetime import time
+from datetime import time, timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -52,6 +52,16 @@ def order_is_allowed_for_date(order_date):
         return False, "Solo puedes hacer el pedido hasta las 8:30 a. m."
 
     return True, ""
+
+
+def get_next_business_day(current_date):
+    next_date = current_date + timedelta(days=1)
+
+    # weekday(): lunes=0, martes=1, ..., sábado=5, domingo=6
+    while next_date.weekday() >= 5:
+        next_date += timedelta(days=1)
+
+    return next_date
 
 
 @login_required
@@ -219,15 +229,21 @@ def place_order(request):
 
             try:
                 order.save()
+                next_date = get_next_business_day(order.order_date)
+                request.session["next_order_date"] = next_date.isoformat()
                 messages.success(request, "Pedido guardado correctamente.")
-                return redirect("my_orders")
+                return redirect("place_order")
             except IntegrityError:
                 messages.error(
                     request, "Ya tienes un almuerzo registrado para esta fecha."
                 )
 
     else:
-        form = LunchOrderForm()
+        next_order_date = request.session.pop("next_order_date", None)
+        if next_order_date:
+            form = LunchOrderForm(initial={"order_date": next_order_date})
+        else:
+            form = LunchOrderForm()
 
     menu = WeeklyMenu.objects.filter(active=True).order_by("-id").first()
 
