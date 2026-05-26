@@ -7,24 +7,32 @@
 </div>
 
 {% if menu %}
-    <div class="menu-preview-box">
-        <div>
-            <h3>Menú de la semana</h3>
-            <p>Haz clic para ampliar el menú.</p>
+    <img
+        class="menu-preview-img"
+        src="{{ menu.image.url }}"
+        alt="Menú semanal"
+        onclick="openPinchMenuModal()"
+    >
+
+    <div id="pinchMenuModal" class="pinch-menu-modal">
+        <button type="button" class="pinch-menu-close" onclick="closePinchMenuModal()">
+            Cerrar
+        </button>
+
+        <div id="pinchMenuViewport" class="pinch-menu-viewport">
+            <img
+                id="pinchMenuImage"
+                class="pinch-menu-image"
+                src="{{ menu.image.url }}"
+                alt="Menú semanal ampliado"
+            >
         </div>
-
-        <img
-            class="menu-preview-img"
-            src="{{ menu.image.url }}"
-            alt="Menú semanal"
-            onclick="openMenuModal()"
-        >
     </div>
 
-    <div id="menuModal" class="menu-modal" onclick="closeMenuModal()">
-        <span class="menu-modal-close">&times;</span>
-        <img class="menu-modal-content" src="{{ menu.image.url }}" alt="Menú semanal ampliado">
-    </div>
+        <div id="menuModal" class="menu-modal" onclick="closeMenuModal()">
+            <span class="menu-modal-close">&times;</span>
+            <img class="menu-modal-content" src="{{ menu.image.url }}" alt="Menú semanal ampliado">
+        </div>
 {% endif %}
 
 <div class="order-form-card">
@@ -92,13 +100,172 @@
     </form>
 </div>
 
-<script>
-    function openMenuModal() {
-        document.getElementById("menuModal").style.display = "block";
+<style>
+    .pinch-menu-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.94);
+        flex-direction: column;
     }
 
-    function closeMenuModal() {
-        document.getElementById("menuModal").style.display = "none";
+    .pinch-menu-close {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 10001;
+        background: white;
+        color: #1c1e3f;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .pinch-menu-viewport {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        touch-action: none;
+    }
+
+    .pinch-menu-image {
+        max-width: 95%;
+        max-height: 90%;
+        border-radius: 12px;
+        transform-origin: center center;
+        will-change: transform;
+        user-select: none;
+        -webkit-user-drag: none;
+        touch-action: none;
+    }
+
+    @media (max-width: 700px) {
+        .pinch-menu-close {
+            top: 10px;
+            right: 10px;
+            padding: 9px 12px;
+        }
+
+        .pinch-menu-image {
+            max-width: 96%;
+            max-height: 88%;
+        }
+    }
+</style>
+
+<script>
+    let scale = 1;
+    let startScale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let startX = 0;
+    let startY = 0;
+    let lastTouchDistance = 0;
+    let isDragging = false;
+    let lastTap = 0;
+
+    function openPinchMenuModal() {
+        const modal = document.getElementById("pinchMenuModal");
+        modal.style.display = "flex";
+        resetPinchMenu();
+    }
+
+    function closePinchMenuModal() {
+        const modal = document.getElementById("pinchMenuModal");
+        modal.style.display = "none";
+    }
+
+    function resetPinchMenu() {
+        scale = 1;
+        startScale = 1;
+        translateX = 0;
+        translateY = 0;
+        startX = 0;
+        startY = 0;
+        lastTouchDistance = 0;
+        updatePinchMenuTransform();
+    }
+
+    function updatePinchMenuTransform() {
+        const image = document.getElementById("pinchMenuImage");
+        image.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function getTouchDistance(touches) {
+        const dx = touches[0].clientX - touches[1].clientX;
+        const dy = touches[0].clientY - touches[1].clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    const viewport = document.getElementById("pinchMenuViewport");
+
+    if (viewport) {
+        viewport.addEventListener("touchstart", function(event) {
+            if (event.touches.length === 1) {
+                const now = new Date().getTime();
+                const timeSinceLastTap = now - lastTap;
+
+                if (timeSinceLastTap < 300) {
+                    resetPinchMenu();
+                    event.preventDefault();
+                    return;
+                }
+
+                lastTap = now;
+
+                isDragging = true;
+                startX = event.touches[0].clientX - translateX;
+                startY = event.touches[0].clientY - translateY;
+            }
+
+            if (event.touches.length === 2) {
+                isDragging = false;
+                lastTouchDistance = getTouchDistance(event.touches);
+                startScale = scale;
+            }
+        }, { passive: false });
+
+        viewport.addEventListener("touchmove", function(event) {
+            event.preventDefault();
+
+            if (event.touches.length === 1 && isDragging && scale > 1) {
+                translateX = event.touches[0].clientX - startX;
+                translateY = event.touches[0].clientY - startY;
+                updatePinchMenuTransform();
+            }
+
+            if (event.touches.length === 2) {
+                const currentDistance = getTouchDistance(event.touches);
+                const zoomFactor = currentDistance / lastTouchDistance;
+
+                scale = startScale * zoomFactor;
+
+                if (scale < 1) {
+                    scale = 1;
+                    translateX = 0;
+                    translateY = 0;
+                }
+
+                if (scale > 4) {
+                    scale = 4;
+                }
+
+                updatePinchMenuTransform();
+            }
+        }, { passive: false });
+
+        viewport.addEventListener("touchend", function(event) {
+            if (event.touches.length === 0) {
+                isDragging = false;
+                startScale = scale;
+            }
+        });
     }
 </script>
 {% endblock %}
